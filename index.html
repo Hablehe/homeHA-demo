@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=3, user-scalable=yes, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no, email=no, address=no">
+<meta name="theme-color" content="#070d18">
+<meta name="x5-orientation" content="auto">
+<meta name="screen-orientation" content="auto">
+<title>HOME 9030 · 全屋中控</title>
+<style>
+:root{--ink:#f4efe5;--muted:#8fa3b9;--gold:#e8a45c;--line:rgba(255,255,255,.11);--safe-b:env(safe-area-inset-bottom,0px);}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:#060a12;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;width:100%;height:100%;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+button{font-family:inherit;touch-action:manipulation;}
+#app{position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;background:radial-gradient(1100px 650px at 50% 33%,#16263b 0%,#0a1321 52%,#050810 100%);}
+header{display:flex;align-items:center;gap:18px;padding:20px 32px 8px;flex-wrap:wrap;flex:0 0 auto;}
+.brand{font-weight:800;letter-spacing:2px;font-size:30px;line-height:1;white-space:nowrap;}
+.brand small{display:block;font-weight:400;letter-spacing:2.5px;color:var(--gold);font-size:11px;margin-top:6px;}
+.floors{display:flex;gap:6px;background:rgba(255,255,255,.05);padding:5px;border-radius:15px;border:1px solid var(--line);flex:0 0 auto;}
+.floors button{appearance:none;-webkit-appearance:none;border:0;background:transparent;cursor:pointer;padding:9px 18px;border-radius:11px;color:var(--muted);font-size:16px;transition:.25s;white-space:nowrap;min-height:40px;}
+.floors button.on{background:linear-gradient(180deg,#f0c38c,#d99750);color:#18120a;font-weight:700;}
+.scenes{display:flex;gap:9px;margin-left:auto;flex-wrap:wrap;}
+.scenes button{appearance:none;-webkit-appearance:none;cursor:pointer;padding:10px 17px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.035);color:#cdd7e3;font-size:14px;transition:.2s;white-space:nowrap;min-height:40px;}
+.scenes button.on{background:rgba(232,164,92,.14);border-color:rgba(232,164,92,.65);color:#ffdfb8;}
+.fsbtn{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#cdd7e3;border-radius:999px;padding:0 14px;height:40px;font-size:13px;cursor:pointer;white-space:nowrap;flex:0 0 auto;}
+.fsbtn:active{background:rgba(232,164,92,.13);}
+main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 20px;}
+.stagewrap{position:relative;width:100%;max-width:100%;}
+.stagewrap::before{content:"";display:block;padding-top:56.25%;}
+.stage{position:absolute;left:0;top:0;width:100%;height:100%;}
+.stage img.base{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-select:none;pointer-events:none;border-radius:10px;}
+.glow{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .55s ease;pointer-events:none;will-change:opacity;}
+.room{appearance:none;-webkit-appearance:none;position:absolute;transform:translate(-50%,-50%);cursor:pointer;padding:7px 18px 8px;border-radius:999px;background:rgba(9,16,28,.78);border:1px solid rgba(255,255,255,.22);color:#f5efe4;font-size:clamp(12px,1.2vw,22px);font-weight:600;letter-spacing:.5px;box-shadow:0 5px 18px rgba(0,0,0,.25);transition:transform .2s,border-color .2s,background .2s;white-space:nowrap;min-height:36px;}
+.room::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--c,#e8a45c);margin-right:8px;box-shadow:0 0 0 2px rgba(255,255,255,.06);vertical-align:middle;opacity:.4;transition:.25s;}
+.room.on{border-color:var(--c,#e8a45c);color:#fff;background:rgba(9,16,28,.9);}
+.room.on::before{opacity:1;box-shadow:0 0 12px var(--c,#e8a45c);}
+.room:active{transform:translate(-50%,-50%) scale(.96);}
+.hotspot{position:absolute;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.28);border:0;cursor:help;padding:0;appearance:none;-webkit-appearance:none;}
+.hotspot:active{background:var(--gold);box-shadow:0 0 0 6px rgba(232,164,92,.2);}
+.panel{display:none;}
+footer{display:flex;align-items:center;gap:20px;padding:12px 36px 20px;color:var(--muted);font-size:13px;flex-wrap:wrap;flex:0 0 auto;}
+footer b{color:#fff;font-weight:600;}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);}
+.dotline{height:1px;flex:1;min-width:40px;background:linear-gradient(90deg,rgba(232,164,92,.5),transparent);}
+#toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%) translateY(8px);opacity:0;transition:.3s;padding:9px 18px;border-radius:999px;background:rgba(8,14,24,.96);border:1px solid var(--line);font-size:13px;pointer-events:none;z-index:50;max-width:86vw;text-align:center;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ---------- Phones held in portrait: map on top, thumb-friendly room cards below ---------- */
+@media (orientation: portrait) and (max-width: 900px){
+  html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  #app{height:auto;min-height:100vh;min-height:100dvh;width:100%;max-width:100vw;overflow-x:hidden;}
+  header{position:-webkit-sticky;position:sticky;top:0;z-index:30;display:grid;grid-template-columns:1fr auto;gap:8px 10px;padding:9px 12px 8px;background:rgba(6,11,20,.97);border-bottom:1px solid var(--line);}
+  .brand{font-size:22px;letter-spacing:1.2px;}
+  .brand small{display:none;}
+  .floors{grid-column:1;grid-row:2;justify-self:start;padding:3px;border-radius:12px;}
+  .floors button{font-size:14px;padding:8px 14px;min-height:36px;}
+  .fsbtn{grid-column:2;grid-row:1/3;align-self:center;height:38px;padding:0 12px;font-size:12px;}
+  .scenes{grid-column:1/-1;grid-row:3;margin:0;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;gap:8px;padding:0 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none;min-width:0;max-width:100%;}
+  .scenes::-webkit-scrollbar{display:none;}
+  .scenes button{flex:0 0 auto;padding:9px 17px;font-size:13px;min-height:38px;}
+  main{display:block;padding:8px 0 0;width:100%;max-width:100vw;overflow:hidden;}
+  .stagewrap{width:100%;margin:0;}
+  .stagewrap::before{padding-top:56.25%;}
+  .stage img.base{border-radius:0;}
+  .stage .room,.stage .hotspot{display:none;}
+  .panel{display:block;padding:10px 12px 2px;width:100%;max-width:100vw;overflow:hidden;}
+  .panelhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:9px;}
+  .ptitle{display:block;font-size:16px;font-weight:700;color:#f5efe4;}
+  .psub{display:block;margin-top:4px;font-size:12px;line-height:1.45;color:var(--muted);}
+  .demoPill{flex:0 0 auto;font-size:11px;border:1px solid var(--line);color:var(--gold);border-radius:999px;padding:3px 9px;}
+  .roomgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:100%;}
+  .rbtn{appearance:none;-webkit-appearance:none;text-align:left;cursor:pointer;min-height:68px;min-width:0;padding:10px 12px 10px 15px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#e9eef5;position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;transition:border-color .25s,background .25s;overflow:hidden;width:100%;}
+  .rbtn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,#e8a45c);opacity:.35;}
+  .rbtn .rname{font-size:16px;font-weight:700;line-height:1.25;white-space:normal;word-break:break-word;max-width:100%;}
+  .rbtn .rsub{font-size:11px;color:var(--muted);line-height:1.35;white-space:normal;word-break:break-word;max-width:100%;}
+  .rbtn .rstate{position:absolute;right:9px;top:9px;font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.07);color:#9aaaba;}
+  .rbtn.on{border-color:var(--c,#e8a45c);background:rgba(232,164,92,.11);}
+  .rbtn.on::before{opacity:1;}
+  .rbtn.on .rstate{background:var(--c,#e8a45c);color:#18120a;font-weight:700;}
+  .hintline{font-size:11px;color:#74889e;padding:9px 2px 0;text-align:center;white-space:normal;word-break:break-word;}
+  footer{display:block;padding:8px 14px calc(12px + var(--safe-b));font-size:11px;line-height:1.6;text-align:center;}
+  footer .dotline,footer .pill,footer .hide-sm{display:none;}
+  #toast{bottom:calc(18px + var(--safe-b));font-size:12px;}
+}
+
+/* ---------- Phones held in landscape: compact chrome, the map gets the screen ---------- */
+@media (orientation: landscape) and (max-height: 560px){
+  header{gap:10px;padding:7px 14px 3px;}
+  .brand{font-size:20px;letter-spacing:1px;}
+  .brand small{display:none;}
+  .floors{padding:3px;border-radius:12px;}
+  .floors button{font-size:13px;padding:6px 12px;min-height:34px;}
+  .scenes{gap:6px;}
+  .scenes button{font-size:12px;padding:7px 13px;min-height:34px;}
+  .fsbtn{display:none;}
+  main{padding:0 8px;}
+  .stagewrap{max-width:100%;}
+  .stage .room{font-size:13px;padding:7px 13px 8px;min-height:34px;}
+  .hotspot{width:11px;height:11px;}
+  footer{display:none;}
+  #toast{bottom:10px;font-size:12px;padding:7px 14px;}
+}
+@media (prefers-reduced-motion: reduce){.glow,.room,.rbtn,.scenes button,.floors button{transition:none!important;}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">HOME 9030<small>TABLET CONTROL · CONCEPT</small></div>
+    <div class="floors" id="floorTabs"></div>
+    <div class="scenes" id="sceneBtns"></div>
+    <button class="fsbtn" id="fsBtn" type="button">横屏全屏</button>
+  </header>
+  <main>
+    <div class="stagewrap" id="stagewrap">
+      <div class="stage" id="stage">
+        <img class="base" id="base" alt="HOME 9030 户型图" draggable="false">
+        <div id="glows"></div>
+        <div id="labels"></div>
+        <div id="hotspots"></div>
+      </div>
+    </div>
+    <section class="panel" id="panel">
+      <div class="panelhead">
+        <div><span class="ptitle" id="floorName"></span><span class="psub" id="stateText"></span></div>
+        <span class="demoPill">模拟演示</span>
+      </div>
+      <div class="roomgrid" id="roomBtns"></div>
+      <div class="hintline">点房间卡片切换亮灯 / 关灯 · 顶部切换场景 · 横屏会显示地图标签</div>
+    </section>
+  </main>
+  <footer>
+    <span><b>离线概念演示</b> · 未连接 Home Assistant · 数据为模拟</span>
+    <span class="dotline"></span>
+    <span class="pill">点击房间 / 场景按钮</span>
+    <span class="pill hide-sm">图层：关灯底图 + 整间亮灯 overlay</span>
+  </footer>
+  <div id="toast"></div>
+</div>
+<script>
+var DATA = {"F1":{"name":"一层 · 影音 / 水吧 / 卫浴","short":"影音层","off":"assets/f1_off.webp","rooms":[{"id":"living","name":"影音客厅","subtitle":"投影 · 沙发 · 飘窗茶席","color":"#E8A45C","label":[0.255833,0.492593],"overlay":"assets/f1_living_on.webp"},{"id":"activity_bar","name":"活动桌 · 水吧","subtitle":"折叠活动桌 · 水槽 · 咖啡角","color":"#7FB6C9","label":[0.599167,0.572593],"overlay":"assets/f1_activity_bar_on.webp"},{"id":"bath","name":"卫生间","subtitle":"淋浴 · 马桶","color":"#9CB8A0","label":[0.626667,0.38],"overlay":"assets/f1_bath_on.webp"},{"id":"stair","name":"楼梯","subtitle":"通往二层","color":"#C2A46A","label":[0.453333,0.433333],"overlay":"assets/f1_stair_on.webp"}],"hotspots":[{"name":"客厅主灯","left":27.58,"top":49.41,"kind":"light"},{"name":"沙发边灯","left":24.58,"top":46.3,"kind":"light"},{"name":"客厅空调","left":32.58,"top":28.67,"kind":"climate"},{"name":"投影幕布 / 投影","left":26.17,"top":67.93,"kind":"media"},{"name":"客厅窗帘","left":9.75,"top":47.93,"kind":"cover"},{"name":"水吧吊灯","left":64.92,"top":64.67,"kind":"light"},{"name":"卫生间灯","left":69.5,"top":42.0,"kind":"light"},{"name":"楼梯灯","left":45.33,"top":49.41,"kind":"light"},{"name":"玄关灯","left":72.25,"top":56.81,"kind":"light"},{"name":"智能门锁","left":76.5,"top":51.33,"kind":"lock"}]},"F2":{"name":"二层 · 双卧室","short":"卧室层","off":"assets/f2_off.webp","rooms":[{"id":"bedroom_west","name":"西侧卧室","subtitle":"1500 床 · 飘窗","color":"#D9A46C","label":[0.249167,0.617037],"overlay":"assets/f2_bedroom_west_on.webp"},{"id":"landing_stair","name":"楼梯 / 过道","subtitle":"二层到达平台","color":"#7FB6C9","label":[0.4775,0.628889],"overlay":"assets/f2_landing_stair_on.webp"},{"id":"bedroom_east","name":"东侧卧室","subtitle":"1900 床 · 满墙衣柜","color":"#B4A0C8","label":[0.634167,0.433333],"overlay":"assets/f2_bedroom_east_on.webp"}],"hotspots":[{"name":"西卧主灯","left":25.75,"top":49.41,"kind":"light"},{"name":"西卧床头灯","left":33.0,"top":32.07,"kind":"light"},{"name":"西卧空调","left":20.92,"top":28.22,"kind":"climate"},{"name":"西卧窗帘","left":9.92,"top":47.93,"kind":"cover"},{"name":"东卧主灯","left":75.75,"top":51.93,"kind":"light"},{"name":"东卧床头灯","left":66.83,"top":67.33,"kind":"light"},{"name":"东卧空调","left":75.75,"top":32.37,"kind":"climate"},{"name":"衣柜灯带","left":88.25,"top":51.93,"kind":"light"},{"name":"过道灯","left":47.83,"top":60.81,"kind":"light"}]}};
+var SCENES = {
+  home:  {label:"回家", sub:"玄关 + 客厅亮起", F1:{living:1,activity_bar:1,bath:0,stair:1}, F2:{bedroom_west:0,bedroom_east:0,landing_stair:0}},
+  movie: {label:"影院", sub:"客厅暖光 + 水吧微光", F1:{living:1,activity_bar:0.55,bath:0,stair:0}, F2:{bedroom_west:0,bedroom_east:0,landing_stair:0}},
+  night: {label:"就寝", sub:"卧室暖光低亮", F1:{living:0,activity_bar:0,bath:0,stair:0}, F2:{bedroom_west:0.5,bedroom_east:0.35,landing_stair:0.15}},
+  away:  {label:"离家", sub:"全部灯光关闭", F1:{living:0,activity_bar:0,bath:0,stair:0}, F2:{bedroom_west:0,bedroom_east:0,landing_stair:0}},
+  all:   {label:"全亮", sub:"所有房间亮灯", F1:{living:1,activity_bar:1,bath:1,stair:1}, F2:{bedroom_west:1,bedroom_east:1,landing_stair:1}}
+};
+function clone(o){return JSON.parse(JSON.stringify(o));}
+var floor="F1", scene="home";
+var current=clone({F1:SCENES.home.F1,F2:SCENES.home.F2});
+var NODES={};
+var floorBtns={}, sceneBtns={};
+var base=document.getElementById("base");
+var glowsEl=document.getElementById("glows"), labelsEl=document.getElementById("labels"), hotspotsEl=document.getElementById("hotspots");
+var roomBtnsEl=document.getElementById("roomBtns");
+var CACHE={}; // preloaded images for the two off bases
+function byId(id){return document.getElementById(id);}
+function buildAll(){
+  var ft=byId("floorTabs"), sb=byId("sceneBtns");
+  for(var fid in DATA){
+    NODES[fid]={glows:{},stageRooms:{},panelRooms:{},hotspots:[]};
+    (function(f){
+      var b=document.createElement("button"); b.type="button"; b.textContent=f+" · "+DATA[f].short;
+      b.onclick=function(){ if(floor!==f){floor=f; refresh(); toast(DATA[f].name);} };
+      ft.appendChild(b); floorBtns[f]=b;
+    })(fid);
+    CACHE[fid]=new Image(); CACHE[fid].src=DATA[fid].off;
+  }
+  for(var key in SCENES){
+    (function(k){
+      var b=document.createElement("button"); b.type="button"; b.textContent=SCENES[k].label;
+      b.onclick=function(){
+        scene=k; current=clone({F1:SCENES[k].F1,F2:SCENES[k].F2}); refresh(); toast(SCENES[k].label+"模式："+SCENES[k].sub);
+      };
+      sb.appendChild(b); sceneBtns[k]=b;
+    })(key);
+  }
+  for(var f2 in DATA){
+    (function(f){
+      var d=DATA[f];
+      for(var i=0;i<d.rooms.length;i++){
+        (function(r){
+          var im=document.createElement("img"); im.className="glow"; im.src=r.overlay; im.alt=r.name; im.draggable=false;
+          glowsEl.appendChild(im); NODES[f].glows[r.id]=im;
+          var b=document.createElement("button"); b.type="button"; b.className="room"; b.textContent=r.name;
+          b.style.left=(r.label[0]*100)+"%"; b.style.top=(r.label[1]*100)+"%"; b.style.setProperty("--c",r.color);
+          b.setAttribute("aria-label",r.name+" 切换亮灯");
+          b.onclick=function(){ toggleRoom(f,r.id); };
+          labelsEl.appendChild(b); NODES[f].stageRooms[r.id]=b;
+          var rb=document.createElement("button"); rb.type="button"; rb.className="rbtn"; rb.style.setProperty("--c",r.color);
+          rb.setAttribute("aria-label",r.name+" 切换亮灯");
+          var s1=document.createElement("span"); s1.className="rname"; s1.textContent=r.name;
+          var s2=document.createElement("span"); s2.className="rsub"; s2.textContent=r.subtitle||"";
+          var s3=document.createElement("span"); s3.className="rstate"; s3.textContent="关";
+          rb.appendChild(s1); rb.appendChild(s2); rb.appendChild(s3);
+          rb.onclick=function(){ toggleRoom(f,r.id); };
+          roomBtnsEl.appendChild(rb); NODES[f].panelRooms[r.id]=rb; NODES[f].panelRooms[r.id]._state=s3;
+        })(d.rooms[i]);
+      }
+      for(var j=0;j<d.hotspots.length;j++){
+        (function(h){
+          var bt=document.createElement("button"); bt.type="button"; bt.className="hotspot";
+          bt.style.left=h.left+"%"; bt.style.top=h.top+"%"; bt.title=h.name+" · "+h.kind+"（示意热区）";
+          bt.setAttribute("aria-label",h.name);
+          bt.onclick=function(){ toast("示意热区："+h.name+" · 实际实体绑定见 mapping/hotspots.csv"); };
+          hotspotsEl.appendChild(bt); NODES[f].hotspots.push(bt);
+        })(d.hotspots[j]);
+      }
+    })(f2);
+  }
+  base.onerror=function(){ toast("底图加载失败：请确认 assets 文件夹和 HTML 在同一目录"); };
+  window.addEventListener("resize",layoutStage);
+  refresh();
+}
+function layoutStage(){
+  var w=byId("stagewrap"); if(!w) return;
+  var vw=window.innerWidth||document.documentElement.clientWidth||390;
+  var vh=window.innerHeight||document.documentElement.clientHeight||700;
+  if(vw<=900 && vh>vw){ w.style.width="100%"; return; }
+  var main=document.querySelector("main");
+  var cs=main?getComputedStyle(main):null;
+  var availW=main?main.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0):vw-16;
+  var availH=main?main.clientHeight-8:vh-96;
+  var ww=Math.min(availW,availH*16/9);
+  if(!(ww>200)) ww=Math.max(220,availW);
+  w.style.width=Math.floor(ww)+"px";
+}
+function toggleRoom(f,rid){
+  current[f][rid]=(current[f][rid]||0)>0?0:1;
+  scene=null; refresh();
+  var nm=""; for(var k=0;k<DATA[f].rooms.length;k++){ if(DATA[f].rooms[k].id===rid) nm=DATA[f].rooms[k].name; }
+  toast((current[f][rid]>0?"点亮：":"关闭：")+nm);
+}
+function refresh(){
+  var d=DATA[floor];
+  if(base.getAttribute("data-floor")!==floor){ base.src=d.off; base.setAttribute("data-floor",floor); }
+  for(var f in DATA){
+    var active=(f===floor);
+    var ns=NODES[f];
+    for(var rid in ns.glows){ ns.glows[rid].style.display=active?"block":"none"; ns.glows[rid].style.opacity=active?(current[f][rid]||0):0; }
+    for(var rid2 in ns.stageRooms){ ns.stageRooms[rid2].style.display=active?"":"none"; if(active) ns.stageRooms[rid2].className="room"+((current[f][rid2]||0)>0?" on":""); }
+    for(var rid3 in ns.panelRooms){
+      var rb=ns.panelRooms[rid3]; rb.style.display=active?"":"none";
+      if(active){ var on=(current[f][rid3]||0)>0; rb.className="rbtn"+(on?" on":""); rb._state.textContent=on?"亮":"关"; }
+    }
+    for(var h=0;h<ns.hotspots.length;h++){ ns.hotspots[h].style.display=active?"":"none"; }
+    if(floorBtns[f]) floorBtns[f].className=active?"on":"";
+  }
+  for(var k in sceneBtns){ sceneBtns[k].className=(k===scene)?"on":""; }
+  byId("floorName").textContent=d.name;
+  var on=[]; for(var i=0;i<d.rooms.length;i++){ if((current[floor][d.rooms[i].id]||0)>0) on.push(d.rooms[i].name); }
+  byId("stateText").textContent = on.length?("已亮："+on.join(" · ")):"灯光：全部关闭";
+}
+var tid=null;
+function toast(t){
+  var el=byId("toast"); if(!el) return; el.textContent=t; el.className="show";
+  clearTimeout(tid); tid=setTimeout(function(){el.className="";},2400);
+}
+function tryFullscreen(){
+  try{
+    var el=document.documentElement;
+    if(!document.fullscreenElement && !document.webkitFullscreenElement){
+      var req=el.requestFullscreen||el.webkitRequestFullscreen;
+      if(!req){ toast("当前浏览器不支持网页全屏：请手动旋转手机为横屏"); return; }
+      var p=req.call(el);
+      if(p && p.catch) p.catch(function(){ toast("请手动旋转手机为横屏使用"); });
+    }
+    try{ if(screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function(){}); }catch(e){}
+  }catch(e){ toast("请手动旋转手机为横屏使用"); }
+}
+byId("fsBtn").onclick=tryFullscreen;
+if(window.addEventListener){ window.addEventListener("orientationchange",function(){ setTimeout(function(){ layoutStage(); window.scrollTo(0,0); },220); }); }
+buildAll();
+setTimeout(layoutStage,60);
+</script>
+</body>
+</html>
